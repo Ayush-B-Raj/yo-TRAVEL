@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Cost Estimator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- General Reset --- */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    /* --- (NEW) AESTHETIC UPGRADES --- */
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #3f37c9;
+      --accent-color: #ff7e5f;
+      --success-color: #10b981;
+      --success-dark: #059669;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --bg-light: #f7fafc;
+      --border-color: #e2e8f0;
+      --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* --- FIXED: Proper overlay + navbar glass effect --- */
+    .bg-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.52);   /* Perfect balance — image visible */
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 50px;
+        background: rgba(0, 0, 0, 0.65);
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s ease;
+    }
+
+    .logo {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .logo span { color: var(--accent-color); }
+
+    .nav-links { list-style: none; margin-bottom: 0; }
+    .nav-links li { display: inline-block; margin: 0 20px; }
+    .nav-links a {
+        text-decoration: none;
+        color: white;
+        font-size: 1rem;
+        transition: color 0.3s ease;
+        font-family: 'Poppins', sans-serif;
+    }
+    .nav-links a:hover { color: var(--accent-color); }
+
+    /* --- BODY & BACKGROUND --- */
+    body { 
+      background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Inter', sans-serif; 
+      padding-bottom: 60px;
+      padding-top: 100px;
+      min-height: 100vh;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    /* --- HEADER STYLES --- */
+    .header { text-align: center; margin: 20px 0 40px; }
+    .header h1 { 
+      font-weight: 700; 
+      color: white;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .header p {
+      font-size: 1.1rem;
+      color: #e0e0e0;
+      max-width: 450px;
+      margin: 0 auto;
+    }
+    .globe-icon { 
+      color: var(--accent-color); 
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 50%;
+      margin-right: 10px;
+      font-size: 2rem;
+    }
+
+    /* --- FORM & CARDS --- */
+    .main-form-card {
+      background: #ffffff;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 2.5rem;
+      margin-bottom: 40px;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .form-label { 
+      font-weight: 600; 
+      font-size: 0.875rem; 
+      color: var(--text-primary); 
+      margin-bottom: 8px; 
+    }
+    .form-select, .form-control { 
+      border-radius: 12px; 
+      border: 1px solid var(--border-color);
+      padding: 12px 15px; 
+      font-size: 0.95rem; 
+      transition: all 0.3s;
+      box-shadow: none;
+    }
+    .form-select:focus, .form-control:focus { 
+      border-color: var(--primary-color); 
+      box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      border: none; 
+      border-radius: 12px; 
+      padding: 12px 30px; 
+      font-weight: 600; 
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(67, 97, 238, 0.2); 
+      transition: all 0.3s ease; 
+      width: 100%;
+    }
+    .btn-primary:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+      background: var(--secondary-color);
+    }
+
+    .selection-summary { 
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      border-left: 5px solid var(--primary-color); 
+      border-radius: 12px; 
+      box-shadow: var(--card-shadow); 
+      padding: 20px 25px; 
+      color: var(--text-secondary); 
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 10;
+    }
+    .selection-summary strong { color: var(--text-primary); font-weight: 600; }
+
+    .price-box {
+      background: linear-gradient(135deg, var(--success-color) 0%, var(--success-dark) 100%);
+      color: white; 
+      border-radius: 16px; 
+      padding: 25px; 
+      text-align: center; 
+      font-size: 1.5rem; 
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3); 
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .package-card {
+      background: #fff; 
+      border-radius: 16px; 
+      border: none; 
+      overflow: hidden; 
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease; 
+      height: 100%; 
+      display: flex; 
+      flex-direction: column;
+    }
+    .package-card:hover { 
+      transform: translateY(-5px); 
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2); 
+    }
+
+    .card-header-custom { 
+      background: var(--bg-light);
+      padding: 20px 25px; 
+      border-bottom: 1px solid var(--border-color); 
+      position: relative; 
+    }
+    .package-name { 
+      font-size: 1.2rem; 
+      font-weight: 700; 
+      color: var(--text-primary); 
+      margin: 0; 
+      padding-right: 80px; 
+    }
+    .package-type-badge { 
+      position: absolute; 
+      top: 20px; 
+      right: 20px; 
+      background: rgba(67, 97, 238, 0.1); 
+      color: var(--primary-color); 
+      font-weight: 600; 
+      font-size: 0.75rem; 
+      padding: 6px 12px; 
+      border-radius: 30px; 
+      text-transform: uppercase; 
+    }
+    
+    .card-body-custom { padding: 25px; flex-grow: 1; }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .detail-item { display: flex; align-items: flex-start; gap: 15px; }
+    .detail-icon { 
+      width: 36px; height: 36px; min-width: 36px; 
+      border-radius: 10px; 
+      background: var(--bg-light); 
+      color: var(--primary-color); 
+      display: flex; align-items: center; justify-content: center; 
+      transition: 0.3s;
+      border: 1px solid var(--border-color);
+    }
+    .package-card:hover .detail-icon { 
+      background: var(--primary-color); 
+      color: white; 
+      border-color: var(--primary-color);
+    }
+    .detail-content { display: flex; flex-direction: column; }
+    .detail-label { 
+      font-size: 0.75rem; 
+      color: var(--text-muted); 
+      font-weight: 600; 
+      text-transform: uppercase; 
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .detail-value { 
+      font-size: 0.95rem; 
+      color: var(--text-secondary); 
+      font-weight: 500; 
+      line-height: 1.4; 
+    }
+
+    .card-footer-custom { 
+      padding: 20px 25px; 
+      border-top: 1px solid var(--border-color); 
+      background: #fff; 
+    }
+    .btn-view { 
+      color: var(--primary-color); 
+      font-weight: 600; 
+      text-decoration: none; 
+      font-size: 0.9rem; 
+      transition: 0.2s; 
+    }
+    .btn-view:hover { color: var(--secondary-color); }
+    .btn-view i { transition: transform 0.2s ease; }
+    .btn-view:hover i { transform: translateX(3px); }
+    
+    .section-title { 
+      font-size: 1.5rem; 
+      font-weight: 700; 
+      color: white;
+      margin: 40px 0 20px; 
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      position: relative;
+      z-index: 10;
+    }
+
+    .section-helper-text { color: #e0e0e0; }
+
+    .btn-recommend {
+        background: linear-gradient(45deg, var(--success-color), var(--success-dark)); 
+        border: none; 
+        border-radius: 50px; 
+        padding: 10px 25px;
+        font-weight: 600; 
+        color: white; 
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2); 
+        transition: all 0.3s;
+    }
+    .btn-recommend:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3); 
+    }
+    
+    .btn-outline-primary {
+      border-color: white;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .btn-outline-primary:hover {
+      background: white;
+      color: var(--primary-color);
+      transform: translateY(-2px);
+    }
+
+    /* Ensure all main content stays above overlay */
+    .container { position: relative; z-index: 10; }
+
+    /* Mobile Nav adjustments */
+    @media (max-width: 768px) {
+        .nav-links { display: none; }
+        nav { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIXED: This overlay replaces body::before and fixes backdrop-filter issues -->
+  <div class="bg-overlay"></div>
+
+  <nav>
+      <div class="logo">Tour Package <span>Estimator</span></div>
+      <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+      </ul>
+  </nav>
+
+  {% macro render_package_card(card) %}
+  <div class="col-md-6 col-lg-4 mb-4">
+    <div class="package-card">
+      <div class="card-header-custom">
+        <h3 class="package-name">{{ card.name }}</h3>
+        <span class="package-type-badge">{{ card.type }}</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-icon"><i class="fas fa-camera-retro"></i></div>
+            <div class="detail-content">
+              <span class="detail-label">Sightseeing</span>
+              <span class="detail-value">{{ card.sightseeing }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon"><i class="fas fa-route"></i></div>
+            <div class="detail-content">
+              <span class="detail-label">Itinerary</span>
+              <span class="detail-value">{{ card.itinerary }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon"><i class="fas fa-plane-departure"></i></div>
+            <div class="detail-content">
+              <span class="detail-label">Airline</span>
+              <span class="detail-value">{{ card.airline }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon"><i class="fas fa-hotel"></i></div>
+            <div class="detail-content">
+              <span class="detail-label">Hotel</span>
+              <span class="detail-value">{{ card.hotel }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer-custom">
+          <a href="#" class="btn-view"> <i class=""></i></a>
+      </div>
+    </div>
+  </div>
+  {% endmacro %}
+
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-globe-americas globe-icon"></i> Travel Cost Estimator</h1>
+      <p>Estimate your budget and discover premium packages.</p>
+    </div>
+
+    <div class="main-form-card">
+      <form method="POST">
+        <div class="row g-4 align-items-end">
+          <div class="col-md-6 col-lg-3">
+            <label for="destination" class="form-label">Destination</label>
+            <select name="destination" id="destination" class="form-select" required>
+              {% for dest in destination_options %}
+                <option value="{{ dest }}" {% if user_inputs.Destination == dest %}selected{% endif %}>{{ dest }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label for="start_city" class="form-label">Start City</label>
+            <select name="start_city" id="start_city" class="form-select" required>
+              {% for city in start_city_options %}
+                <option value="{{ city }}" {% if user_inputs['Start City'] == city %}selected{% endif %}>{{ city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label for="package_type" class="form-label">Package Type</label>
+            <select name="package_type" id="package_type" class="form-select" required>
+              {% for pkg in package_type_options %}
+                <option value="{{ pkg }}" {% if user_inputs['Package Type'] == pkg %}selected{% endif %}>{{ pkg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label for="travel_date" class="form-label">Travel Date</label>
+            <input 
+              type="date" 
+              name="travel_date" 
+              id="travel_date" 
+              class="form-control"
+              min="{{ today_date_str }}"
+              value="{{ user_inputs['Travel Date'] if user_inputs['Travel Date'] else today_date_str }}" 
+              required
+            >
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary mt-2">
+                <i class="fas fa-calculator me-2"></i> Estimate Price
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if user_inputs.Destination %}
+    <div class="selection-summary">
+      <div class="row text-center gy-2">
+          <div class="col-md-3 col-6 border-end">
+              <small class="text-uppercase text-muted fw-bold" style="font-size: 10px;">Destination</small><br>
+              <strong>{{ user_inputs.Destination }}</strong>
+          </div>
+          <div class="col-md-3 col-6 border-end">
+              <small class="text-uppercase text-muted fw-bold" style="font-size: 10px;">Start City</small><br>
+              <strong>{{ user_inputs['Start City'] }}</strong>
+          </div>
+          <div class="col-md-3 col-6 border-end">
+              <small class="text-uppercase text-muted fw-bold" style="font-size: 10px;">Type</small><br>
+              <strong>{{ user_inputs['Package Type'] }}</strong>
+          </div>
+          <div class="col-md-3 col-6">
+              <small class="text-uppercase text-muted fw-bold" style="font-size: 10px;">Date</small><br>
+              <strong>{{ user_inputs['Travel Date'] }}</strong>
+          </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if estimated_price %}
+      <div class="price-box" data-price="{{ estimated_price }}">
+        <i class="fas fa-coins"></i> Estimated Per Person Price: ₹{{ "%.2f"|format(estimated_price) }}
+      </div>
+
+      <h2 class="section-title">{{ selected_filter }} Packages</h2>
+      <div class="row">
+        {% for card in selected_type_packages %}
+          {{ render_package_card(card) }}
+        {% else %}
+          <div class="col-12">
+            <div class="alert alert-warning shadow-sm rounded-3">No packages with full details available for this type.</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if other_type_packages %}
+        <div class="text-center my-5 d-flex justify-content-center gap-3">
+          <button id="toggle-packages-btn" class="btn btn-outline-primary rounded-pill px-4">
+            View Other Packages
+          </button>
+          <button id="get-recommendations-btn" class="btn btn-recommend">
+            <i class="fas fa-magic me-2"></i> Get Smart Recommendations
+          </button>
+        </div>
+
+        <div id="other-packages-container" style="display: none;">
+          <h2 class="section-title">Other Packages</h2>
+          <p class="section-helper-text">These packages are available but are of a different type than your selection.</p>
+          <div class="row">
+            {% for card in other_type_packages %}
+              {{ render_package_card(card) }}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div id="recommendation-container" class="mt-5" style="display: none;">
+        <h2 class="section-title">Recommended For You</h2>
+        <p class="section-helper-text">Based on your budget & preference style:</p>
+        <div class="row" id="recommendation-results"></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+  {% raw %} 
+    // Toggle Button Logic
+    const toggleBtn = document.getElementById('toggle-packages-btn');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            const otherPackages = document.getElementById('other-packages-container');
+            const isHidden = otherPackages.style.display === 'none';
+            if (isHidden) {
+                otherPackages.style.display = 'block';
+                toggleBtn.textContent = 'Hide Other Packages';
+                toggleBtn.classList.replace('btn-outline-primary', 'btn-secondary');
+                toggleBtn.style.borderColor = 'transparent';
+            } else {
+                otherPackages.style.display = 'none';
+                toggleBtn.textContent = 'View Other Packages';
+                toggleBtn.classList.replace('btn-secondary', 'btn-outline-primary');
+                toggleBtn.style.borderColor = 'white';
+            }
+        });
+    }
+
+    // Recommendation Logic
+    const recommendBtn = document.getElementById('get-recommendations-btn');
+    const recommendContainer = document.getElementById('recommendation-container');
+    const resultsContainer = document.getElementById('recommendation-results');
+
+    if (recommendBtn) {
+      recommendBtn.addEventListener('click', async () => {
+        const destination = document.getElementById('destination').value;
+        const packageType = document.getElementById('package_type').value;
+        const priceBox = document.querySelector('.price-box');
+        const estimatedPrice = priceBox ? priceBox.dataset.price : 0;
+
+        if (!estimatedPrice) { 
+          console.error("Could not find estimated price.");
+          return; 
+        }
+
+        recommendBtn.disabled = true;
+        recommendBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Loading...';
+        resultsContainer.innerHTML = '';
+        recommendContainer.style.display = 'block';
+
+        try {
+          const response = await fetch('/get_recommendations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              estimated_price: parseFloat(estimatedPrice),
+              destination: destination,
+              package_type: packageType
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`Server error: ${response.statusText}`);
+          }
+
+          const packages = await response.json();
+          
+          if (packages.error) {
+            throw new Error(packages.error);
+          }
+
+          if (packages.length > 0) {
+            packages.forEach(pkg => {
+              const cardHtml = `
+                <div class="col-md-6 col-lg-4 mb-4">
+                  <div class="package-card">
+                    <div class="card-header-custom" style="background: linear-gradient(to right, #e0f2f1, #fff);">
+                      <h3 class="package-name">${pkg.name}</h3>
+                      <span class="package-type-badge">${pkg.type}</span>
+                    </div>
+                    <div class="card-body-custom">
+                      <div class="detail-grid">
+                        <div class="detail-item"><div class="detail-icon"><i class="fas fa-camera-retro"></i></div><div class="detail-content"><span class="detail-label">Sightseeing</span><span class="detail-value">${pkg.sightseeing}</span></div></div>
+                        <div class="detail-item"><div class="detail-icon"><i class="fas fa-route"></i></div><div class="detail-content"><span class="detail-label">Itinerary</span><span class="detail-value">${pkg.itinerary}</span></div></div>
+                        <div class="detail-item"><div class="detail-icon"><i class="fas fa-plane-departure"></i></div><div class="detail-content"><span class="detail-label">Airline</span><span class="detail-value">${pkg.airline}</span></div></div>
+                        <div class="detail-item"><div class="detail-icon"><i class="fas fa-hotel"></i></div><div class="detail-content"><span class="detail-label">Hotel</span><span class="detail-value">${pkg.hotel}</span></div></div>
+                      </div>
+                    </div>
+                    <div class="card-footer-custom">
+                      <a href="#" class="btn-view"> <i class=""></i></a>
+                    </div>
+                  </div>
+                </div>
+              `;
+              resultsContainer.innerHTML += cardHtml;
+            });
+          } else {
+            resultsContainer.innerHTML = '<div class="col-12"><div class="alert alert-info">No other smart recommendations found matching your criteria.</div></div>';
+          }
+        } catch (error) {
+          console.error('Error fetching recommendations:', error);
+          resultsContainer.innerHTML = `<div class="col-12"><div class="alert alert-danger">Failed to load recommendations. ${error.message}</div></div>`;
+        } finally {
+          recommendBtn.disabled = false;
+          recommendBtn.innerHTML = '<i class="fas fa-magic me-2"></i> Get Smart Recommendations';
+        }
+      });
+    }
+  {% endraw %} 
+  </script>
+</body>
+</html>
